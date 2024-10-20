@@ -1,0 +1,40 @@
+package kdg.be.water.domain;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+import org.hibernate.annotations.Generated;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Entity
+public class InspectionOperation {
+    @Id
+    @GeneratedValue(generator = "UUID")
+    private UUID inspectionOperationId;
+    private LocalDateTime inspectionDate;
+    @OneToOne
+    private Ship ship;
+
+    public InspectionOperation(Ship ship) {
+        this.inspectionOperationId = inspectionOperationId;
+        this.ship = ship;
+    }
+
+    public InspectionOperation() {
+    }
+
+    public UUID getInspectionOperationId() {
+        return inspectionOperationId;
+    }
+
+    public LocalDateTime getInspectionDate() {
+        return inspectionDate;
+    }
+
+    public Ship getShip() {
+        return ship;
+    }
+}

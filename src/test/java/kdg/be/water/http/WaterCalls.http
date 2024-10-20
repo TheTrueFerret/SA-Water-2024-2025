@@ -1,0 +1,12 @@
+### Arrival of the first ship
+POST http://localhost:8080/api/ship/arrival?name=Enterprise&orderNumber=2
+
+### Arrival of the second ship
+POST http://localhost:8080/api/ship/arrival?name=Voyager&orderNumber=1
+
+### Arrival of the third ship
+POST http://localhost:8080/api/ship/arrival?name=Discovery&orderNumber=3
+
+
+### Get Daily list to bunker
+GET http://localhost:8080/api/ship/bunkerList
