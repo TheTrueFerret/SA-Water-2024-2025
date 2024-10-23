@@ -1,15 +1,16 @@
 package kdg.be.water.repository;
 
 import kdg.be.water.domain.BunkerOperation;
-import org.hibernate.validator.constraints.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface BunkerRepository extends JpaRepository<BunkerOperation, UUID> {
@@ -22,5 +23,5 @@ public interface BunkerRepository extends JpaRepository<BunkerOperation, UUID> {
 
     @Modifying
     @Query("UPDATE BunkerOperation b SET b.bunkerDate = :bunkerDate WHERE b.bunkerOperationId = :bunkerId")
-    void update(BunkerOperation bunkerOperation);
+    void update(@Param("bunkerDate") LocalDate bunkerDate, @Param("bunkerId") UUID bunkerId);
 }

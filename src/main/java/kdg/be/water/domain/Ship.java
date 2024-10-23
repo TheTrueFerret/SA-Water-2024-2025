@@ -12,6 +12,7 @@ public class Ship {
     private UUID shipId;
     private String name;
     private UUID OperationContractId;
+    private Integer orderNumber;
     private LocalDateTime arrivalTime;
 
     @OneToOne(mappedBy = "ship", fetch = FetchType.EAGER)
@@ -55,6 +56,14 @@ public class Ship {
 
     public BunkerOperation getBunkerOperation() {
         return bunkerOperation;
+    }
+
+    public Integer getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(Integer orderNumber) {
+        this.orderNumber = orderNumber;
     }
 
     public InspectionOperation getInspectionOperation() {

@@ -25,6 +25,10 @@ public class BunkerOperation {
     public BunkerOperation() {
     }
 
+    public UUID getBunkerOperationId() {
+        return bunkerOperationId;
+    }
+
     public LocalDateTime getBunkerDate() {
         return bunkerDate;
     }

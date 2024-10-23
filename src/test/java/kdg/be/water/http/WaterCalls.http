@@ -1,12 +1,36 @@
-### Arrival of the first ship
-POST http://localhost:8080/api/ship/arrival?name=Enterprise&orderNumber=2
+### Get Jwt token FOR USER admin with pass: password
+POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
 
-### Arrival of the second ship
-POST http://localhost:8080/api/ship/arrival?name=Voyager&orderNumber=1
+client_id=customer-portal&client_secret=HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY&grant_type=password&username=admin&password=password
 
-### Arrival of the third ship
-POST http://localhost:8080/api/ship/arrival?name=Discovery&orderNumber=3
+### Get Jwt token FOR USER boat with pass: password
+POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=customer-portal&client_secret=HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY&grant_type=password&username=boat&password=password
+
+### Get Jwt token FOR USER mgmt with pass: password
+POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=customer-portal&client_secret=HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY&grant_type=password&username=mgmt&password=password
 
 
-### Get Daily list to bunker
-GET http://localhost:8080/api/ship/bunkerList
+### Arrival of the first ship NEED BOAT TOKEN
+POST http://localhost:8080/secured/api/ship/BOAT/arrival?name=Enterprise&orderNumber=2
+
+### Arrival of the second ship NEED BOAT TOKEN
+POST http://localhost:8080/secured/api/ship/BOAT/arrival?name=Voyager&orderNumber=1
+
+### Arrival of the third ship NEED BOAT TOKEN
+POST http://localhost:8080/secured/api/ship/BOAT/arrival?name=Discovery&orderNumber=3
+
+### Get Daily list to bunker NEED MGMT TOKEN
+GET http://localhost:8080/secured/api/ship/MGMT/bunkerList
+
+### Get all boats NEED ADMIN TOKEN(voor admin role te testen)
+GET http://localhost:8080/secured/api/ship/ADMIN/shipList
+
+### GET TEST
+GET http://localhost:8080/secured/api/ship/BOAT/test

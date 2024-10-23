@@ -12,8 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class ShipService {
@@ -44,7 +42,11 @@ public class ShipService {
         for (int i = 0; i < bunkerList.size(); i++) {
             bunkerList.get(i).setBunkerDate(lastDate.plusHours(i * 4));
         }
-        bunkerList.forEach(bunkerRepository::update);
+        bunkerList.forEach(bunkerOperation -> bunkerRepository.update(bunkerOperation.getBunkerDate().toLocalDate(), bunkerOperation.getBunkerOperationId()));
         return bunkerList.stream().limit(5).toList();
+    }
+
+    public List<ShipDto> getShips() {
+        return shipRepository.findAll().stream().map(ShipDto::fromSource).toList();
     }
 }
