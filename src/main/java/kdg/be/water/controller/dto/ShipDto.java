@@ -36,6 +36,6 @@ public class ShipDto {
     }
 
     public static ShipDto fromSource(Ship ship) {
-        return new ShipDto(ship.getName(), ship.getOrderNumber());
+        return new ShipDto(ship.getName(), ship.getOrderNumber() != null ? ship.getOrderNumber() : 0);
     }
 }

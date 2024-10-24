@@ -2,35 +2,66 @@
 POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-client_id=customer-portal&client_secret=HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY&grant_type=password&username=admin&password=password
+client_id = customer-portal &
+client_secret = HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY &
+grant_type = password &
+username = admin &
+password = password &
+scope = openid
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
 
 ### Get Jwt token FOR USER boat with pass: password
 POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-client_id=customer-portal&client_secret=HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY&grant_type=password&username=boat&password=password
+client_id = customer-portal &
+client_secret = HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY &
+grant_type = password &
+username = boat &
+password = password &
+scope = openid
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
 
 ### Get Jwt token FOR USER mgmt with pass: password
 POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-client_id=customer-portal&client_secret=HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY&grant_type=password&username=mgmt&password=password
+client_id = customer-portal &
+client_secret = HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY &
+grant_type = password &
+username = mgmt &
+password = password &
+scope = openid
 
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
 
 ### Arrival of the first ship NEED BOAT TOKEN
-POST http://localhost:8080/secured/api/ship/BOAT/arrival?name=Enterprise&orderNumber=2
+POST http://localhost:8080/secured/api/ship/arrival?name=Enterprise&orderNumber=2
+Authorization: Bearer {{access_token}}
 
 ### Arrival of the second ship NEED BOAT TOKEN
-POST http://localhost:8080/secured/api/ship/BOAT/arrival?name=Voyager&orderNumber=1
+POST http://localhost:8080/secured/api/ship/arrival?name=Voyager&orderNumber=1
+Authorization: Bearer {{access_token}}
 
 ### Arrival of the third ship NEED BOAT TOKEN
-POST http://localhost:8080/secured/api/ship/BOAT/arrival?name=Discovery&orderNumber=3
+POST http://localhost:8080/secured/api/ship/arrival?name=Discovery&orderNumber=3
+Authorization: Bearer {{access_token}}
 
 ### Get Daily list to bunker NEED MGMT TOKEN
-GET http://localhost:8080/secured/api/ship/MGMT/bunkerList
+GET http://localhost:8080/secured/api/ship/bunkerList
+Authorization: Bearer {{access_token}}
 
-### Get all boats NEED ADMIN TOKEN(voor admin role te testen)
-GET http://localhost:8080/secured/api/ship/ADMIN/shipList
+### Get all boats NEED ADMIN TOKEN
+GET http://localhost:8080/secured/api/ship/shipList
+Authorization: Bearer {{access_token}}
 
-### GET TEST
-GET http://localhost:8080/secured/api/ship/BOAT/test
+### GET TEST NEED ADMIN TOKEN
+GET http://localhost:8080/secured/api/ship/test
+Authorization: Bearer {{access_token}}

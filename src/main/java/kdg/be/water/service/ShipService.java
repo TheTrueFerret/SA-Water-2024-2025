@@ -42,7 +42,7 @@ public class ShipService {
         for (int i = 0; i < bunkerList.size(); i++) {
             bunkerList.get(i).setBunkerDate(lastDate.plusHours(i * 4));
         }
-        bunkerList.forEach(bunkerOperation -> bunkerRepository.update(bunkerOperation.getBunkerDate().toLocalDate(), bunkerOperation.getBunkerOperationId()));
+        bunkerList.forEach(bunkerOperation -> bunkerRepository.update(bunkerOperation.getBunkerDate(), bunkerOperation.getBunkerOperationId()));
         return bunkerList.stream().limit(5).toList();
     }
 
