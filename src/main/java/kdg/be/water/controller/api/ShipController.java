@@ -47,8 +47,6 @@ public class ShipController {
     @GetMapping("/shipList")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<ShipDto>> getShipList() {
-        Jwt token = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        System.out.println(token.getClaims());
         List<ShipDto> shipList = shipService.getShips();
         return new ResponseEntity<>(shipList, HttpStatus.OK);
     }
