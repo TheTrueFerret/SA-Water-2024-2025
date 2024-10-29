@@ -1,5 +1,6 @@
 package kdg.be.water.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -13,13 +14,15 @@ public class Ship {
     private String name;
     private UUID orderId;
     private Integer orderNumber;
-    private boolean isOrderCompleted = false;
+    private Boolean isOrderCompleted = false;
     private LocalDateTime arrivalTime;
 
     @OneToOne(mappedBy = "ship")
+    @JsonBackReference
     private BunkerOperation bunkerOperation;
 
     @OneToOne(mappedBy = "ship")
+    @JsonBackReference
     private InspectionOperation inspectionOperation;
 
     public Ship(String name,LocalDateTime arrivalTime) {
@@ -43,7 +46,11 @@ public class Ship {
         this.name = name;
     }
 
-    public UUID setOrderId(UUID orderId) {
+    public void setOrderId(UUID orderId) {
+        this.orderId = orderId;
+    }
+
+    public UUID getOrderId() {
         return orderId;
     }
 

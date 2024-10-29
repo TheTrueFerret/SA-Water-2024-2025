@@ -26,6 +26,9 @@ public class ShipController {
     public ResponseEntity<String> handleArrival(@RequestParam String name, @RequestParam int orderNumber) {
         ShipDto shipInfo = new ShipDto(name, orderNumber);
         String response = shipService.fetchOrderDetails(shipInfo);
+        if (response == null) {
+            return new ResponseEntity<>("Order not found", HttpStatus.NOT_FOUND);
+        }
         return new ResponseEntity<>(response.toString(), HttpStatus.OK);
     }
 
@@ -40,13 +43,6 @@ public class ShipController {
     public ResponseEntity<?> handelingen(String shipName) {
         HandelingenDto handelingen = shipService.getShipsHandelingen(shipName);
         return new ResponseEntity<>("Handelingen", HttpStatus.OK);
-    }
-
-    @GetMapping("/bunkerList")
-    @PreAuthorize("hasAuthority('MGMT')")
-    public ResponseEntity<List<BunkerOperation>> getBunkerList() {
-        List<BunkerOperation> bunkerList = shipService.getTodaysBunkerList();
-        return new ResponseEntity<>(bunkerList, HttpStatus.OK);
     }
 
     @GetMapping("/shipList")

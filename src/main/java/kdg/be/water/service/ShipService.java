@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
@@ -42,25 +44,14 @@ public class ShipService {
         inspectionRepository.save(new InspectionOperation(ship));
         LocalDateTime lastDate = bunkerRepository.getLastBunkerDate() != null ? bunkerRepository.getLastBunkerDate() : LocalDateTime.now();
         bunkerRepository.save(new BunkerOperation(ship, lastDate.plusHours(4)));
-        String url = "http://localhost:8081/api/purchaseorder/orderByNumber?orderNumber=" + shipInfo.getOrderNumber();
-        ResponseEntity<PurchaseOrderDto> response = restTemplate.getForEntity(url, PurchaseOrderDto.class);
-        PurchaseOrderDto body = response.getBody();
-        if (response.getStatusCode() != HttpStatus.OK) {
-            ship.setOrderId(body.getPurchaseOrderId());
-            return "Order details could not be fetched";
+        ResponseEntity<PurchaseOrderDto> response = getPurchaseOrderFromServer(shipInfo.getOrderNumber());
+        if (response == null || response.getStatusCode() != HttpStatus.OK) {
+            ship.setOrderId(null);
+            return "Order not found";
+        } else {
+            ship.setOrderId(Objects.requireNonNull(response.getBody()).getPurchaseOrderId());
+            return "Order details fetched for ship: " + shipInfo.getName();
         }
-        return "Order details fetched for ship: " + response.getBody();
-    }
-
-    @Transactional
-    public List<BunkerOperation> getTodaysBunkerList() {
-        LocalDateTime lastDate = bunkerRepository.getLastBunkerDate() != null ? bunkerRepository.getLastBunkerDate() : LocalDateTime.now();
-        List<BunkerOperation> bunkerList = bunkerRepository.findForToday(LocalDateTime.now().minusHours(12), LocalDateTime.now().plusHours(12));
-        for (int i = 0; i < bunkerList.size(); i++) {
-            bunkerList.get(i).setBunkerDate(lastDate.plusHours(i * 4));
-        }
-        bunkerList.forEach(bunkerOperation -> bunkerRepository.update(bunkerOperation.getBunkerDate(), bunkerOperation.getBunkerOperationId()));
-        return bunkerList.stream().limit(5).toList();
     }
 
     public List<ShipDto> getShips() {
@@ -74,6 +65,34 @@ public class ShipService {
         }
         BunkerOperation bunkerOperation = bunkerRepository.findByShip_ShipId(ship.getShipId());
         InspectionOperation inspectionOperation = inspectionRepository.findByShip_ShipId(ship.getShipId());
-        return new HandelingenDto(bunkerOperation != null, inspectionOperation != null,ship.isOrderCompleted());
+        return new HandelingenDto(bunkerOperation != null, inspectionOperation != null, ship.isOrderCompleted());
     }
+
+    public static ResponseEntity<PurchaseOrderDto> getPurchaseOrderFromServer(int orderNumber) {
+        final int MAX_RETRIES = 3;
+        final int RETRY_DELAY_MS = 2000;
+        RestTemplate restTemplate = new RestTemplate();
+        String url = "http://localhost:8081/api/purchaseorder/orderByNumber?orderNumber=" + orderNumber;
+        int attempt = 0;
+        while (attempt < MAX_RETRIES) {
+            try {
+                return restTemplate.getForEntity(url, PurchaseOrderDto.class);
+            } catch (ResourceAccessException | HttpServerErrorException e) {
+                attempt++;
+                System.out.println("Connection failed, retrying... attempt: " + attempt);
+                if (attempt == MAX_RETRIES) {
+                    System.out.println("Connection failed after " + MAX_RETRIES + " attempts");
+                    ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                }
+                try {
+                    Thread.sleep(RETRY_DELAY_MS);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        return null;
+    }
+
 }
+

@@ -62,6 +62,6 @@ Authorization: Bearer {{access_token}}
 GET http://localhost:8082/secured/api/ship/shipList
 Authorization: Bearer {{access_token}}
 
-### GET TEST NEED ADMIN TOKEN
-GET http://localhost:8082/secured/api/ship/test
+### GET BunkeringList NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/bunker/bunkerList
 Authorization: Bearer {{access_token}}
