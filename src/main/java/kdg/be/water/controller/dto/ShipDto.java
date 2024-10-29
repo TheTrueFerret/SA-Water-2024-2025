@@ -34,4 +34,8 @@ public class ShipDto {
     public Ship toSource() {
         return new Ship(name, arrivalTime);
     }
+
+    public static ShipDto fromSource(Ship ship) {
+        return new ShipDto(ship.getName(), ship.getOrderNumber() != null ? ship.getOrderNumber() : 0);
+    }
 }

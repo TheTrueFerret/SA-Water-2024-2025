@@ -11,13 +11,15 @@ public class Ship {
     @GeneratedValue(generator = "UUID")
     private UUID shipId;
     private String name;
-    private UUID OperationContractId;
+    private UUID orderId;
+    private Integer orderNumber;
+    private boolean isOrderCompleted = false;
     private LocalDateTime arrivalTime;
 
-    @OneToOne(mappedBy = "ship", fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "ship")
     private BunkerOperation bunkerOperation;
 
-    @OneToOne(mappedBy = "ship", fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "ship")
     private InspectionOperation inspectionOperation;
 
     public Ship(String name,LocalDateTime arrivalTime) {
@@ -41,8 +43,8 @@ public class Ship {
         this.name = name;
     }
 
-    public UUID getOperationContractId() {
-        return OperationContractId;
+    public UUID setOrderId(UUID orderId) {
+        return orderId;
     }
 
     public LocalDateTime getArrivalTime() {
@@ -57,11 +59,27 @@ public class Ship {
         return bunkerOperation;
     }
 
+    public Integer getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(Integer orderNumber) {
+        this.orderNumber = orderNumber;
+    }
+
     public InspectionOperation getInspectionOperation() {
         return inspectionOperation;
     }
 
     public void setInspectionOperation(InspectionOperation inspectionOperation) {
         this.inspectionOperation = inspectionOperation;
+    }
+
+    public boolean isOrderCompleted() {
+        return isOrderCompleted;
+    }
+
+    public void setOrderCompleted(boolean orderCompleted) {
+        isOrderCompleted = orderCompleted;
     }
 }
