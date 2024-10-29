@@ -2,13 +2,11 @@ package kdg.be.water.controller.api;
 
 import kdg.be.water.controller.dto.ShipDto;
 import kdg.be.water.domain.BunkerOperation;
+import kdg.be.water.controller.dto.HandelingenDto;
 import kdg.be.water.service.ShipService;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,13 +26,20 @@ public class ShipController {
     public ResponseEntity<String> handleArrival(@RequestParam String name, @RequestParam int orderNumber) {
         ShipDto shipInfo = new ShipDto(name, orderNumber);
         String response = shipService.fetchOrderDetails(shipInfo);
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return new ResponseEntity<>(response.toString(), HttpStatus.OK);
     }
 
     @GetMapping("/test")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<?> test() {
         return new ResponseEntity<>("Test", HttpStatus.OK);
+    }
+
+    @GetMapping("/handelingen")
+    @PreAuthorize("hasAuthority('BOAT')")
+    public ResponseEntity<?> handelingen(String shipName) {
+        HandelingenDto handelingen = shipService.getShipsHandelingen(shipName);
+        return new ResponseEntity<>("Handelingen", HttpStatus.OK);
     }
 
     @GetMapping("/bunkerList")

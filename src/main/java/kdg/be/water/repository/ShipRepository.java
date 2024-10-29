@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ShipRepository extends JpaRepository<Ship, UUID> {
 
+    Ship findByName(String shipName);
 
-
+    UUID getIDByName(String shipName);
 }

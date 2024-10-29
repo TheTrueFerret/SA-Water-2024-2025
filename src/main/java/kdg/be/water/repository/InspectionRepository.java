@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InspectionRepository extends JpaRepository<InspectionOperation, UUID> {
+    InspectionOperation findByShip_ShipId(java.util.UUID shipId);
 }

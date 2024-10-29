@@ -43,25 +43,25 @@ scope = openid
 %}
 
 ### Arrival of the first ship NEED BOAT TOKEN
-POST http://localhost:8080/secured/api/ship/arrival?name=Enterprise&orderNumber=2
+POST http://localhost:8082/secured/api/ship/arrival?name=Enterprise&orderNumber=2
 Authorization: Bearer {{access_token}}
 
 ### Arrival of the second ship NEED BOAT TOKEN
-POST http://localhost:8080/secured/api/ship/arrival?name=Voyager&orderNumber=1
+POST http://localhost:8082/secured/api/ship/arrival?name=Voyager&orderNumber=1
 Authorization: Bearer {{access_token}}
 
 ### Arrival of the third ship NEED BOAT TOKEN
-POST http://localhost:8080/secured/api/ship/arrival?name=Discovery&orderNumber=3
+POST http://localhost:8082/secured/api/ship/arrival?name=Discovery&orderNumber=3
 Authorization: Bearer {{access_token}}
 
 ### Get Daily list to bunker NEED MGMT TOKEN
-GET http://localhost:8080/secured/api/ship/bunkerList
+GET http://localhost:8082/secured/api/ship/bunkerList
 Authorization: Bearer {{access_token}}
 
 ### Get all boats NEED ADMIN TOKEN
-GET http://localhost:8080/secured/api/ship/shipList
+GET http://localhost:8082/secured/api/ship/shipList
 Authorization: Bearer {{access_token}}
 
 ### GET TEST NEED ADMIN TOKEN
-GET http://localhost:8080/secured/api/ship/test
+GET http://localhost:8082/secured/api/ship/test
 Authorization: Bearer {{access_token}}
