@@ -16,9 +16,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests((authorize) -> authorize
                         .requestMatchers("/unsecured").permitAll()
-                        .requestMatchers("/secured/ADMIN").hasRole("ADMIN")
-                        .requestMatchers("/secured/MGMT").hasRole("MGMT")
-                        .requestMatchers("/secured/BOAT").hasRole("BOAT")
+                        .requestMatchers("/secured").hasRole("ADMIN")
+                        .requestMatchers("/secured").hasRole("MGMT")
+                        .requestMatchers("/secured").hasRole("BOAT")
                         .anyRequest().authenticated()
                 ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> JwtConverter())).build();

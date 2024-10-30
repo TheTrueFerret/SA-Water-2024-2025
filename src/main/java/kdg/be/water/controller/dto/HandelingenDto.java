@@ -1,18 +1,31 @@
 package kdg.be.water.controller.dto;
 
 public class HandelingenDto {
+    private String shipName;
     private boolean isBunkering;
     private boolean isInspection;
     private boolean isLoaded;
+    private String message = "";
 
-    public HandelingenDto(boolean isBunkering, boolean isInspection, boolean isLoaded) {
+    public HandelingenDto(String shipName, boolean isBunkering, boolean isInspection, boolean isLoaded, String message) {
+        this.shipName = shipName;
         this.isBunkering = isBunkering;
         this.isInspection = isInspection;
         this.isLoaded = isLoaded;
+        this.message = message;
     }
 
-    public HandelingenDto(){
+    public HandelingenDto() {
 
+    }
+
+    public HandelingenDto(String errorMessage, String shipName) {
+        this.shipName = shipName;
+        this.message = errorMessage;
+    }
+
+    public String getShipName() {
+        return shipName;
     }
 
     public boolean isBunkering() {
@@ -37,5 +50,13 @@ public class HandelingenDto {
 
     public void setLoaded(boolean loaded) {
         isLoaded = loaded;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String errorMessage) {
+        this.message = errorMessage;
     }
 }

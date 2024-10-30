@@ -1,5 +1,6 @@
 package kdg.be.water.domain;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -15,7 +16,9 @@ public class InspectionOperation {
     @GeneratedValue(generator = "UUID")
     private UUID inspectionOperationId;
     private LocalDateTime inspectionDate;
+    private Boolean isCompleted = false;
     @OneToOne
+    @JsonManagedReference
     private Ship ship;
 
     public InspectionOperation(Ship ship) {
@@ -36,5 +39,13 @@ public class InspectionOperation {
 
     public Ship getShip() {
         return ship;
+    }
+
+    public Boolean isCompleted() {
+        return isCompleted;
+    }
+
+    public void setCompleted(Boolean completed) {
+        isCompleted = completed;
     }
 }

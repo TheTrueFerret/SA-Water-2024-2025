@@ -46,6 +46,22 @@ scope = openid
 POST http://localhost:8082/secured/api/ship/arrival?name=Enterprise&orderNumber=2
 Authorization: Bearer {{access_token}}
 
+### Get handelingen of the first ship NEED BOAT TOKEN
+GET http://localhost:8082/secured/api/inspection/handelingen?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
+###Handeling: bunkering Done of boat: Enterprise NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/bunker/bunkerCompleted?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
+###Handeling: inspection Done of boat: Enterprise NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/inspection/completeInspection?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
+###Handeling: loading Done of boat: Enterprise NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/ship/isLoading?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
 ### Arrival of the second ship NEED BOAT TOKEN
 POST http://localhost:8082/secured/api/ship/arrival?name=Voyager&orderNumber=1
 Authorization: Bearer {{access_token}}
@@ -62,6 +78,6 @@ Authorization: Bearer {{access_token}}
 GET http://localhost:8082/secured/api/ship/shipList
 Authorization: Bearer {{access_token}}
 
-### GET TEST NEED ADMIN TOKEN
-GET http://localhost:8082/secured/api/ship/test
+### GET BunkeringList NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/bunker/bunkerList
 Authorization: Bearer {{access_token}}
