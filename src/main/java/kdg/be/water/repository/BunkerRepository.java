@@ -26,4 +26,6 @@ public interface BunkerRepository extends JpaRepository<BunkerOperation, UUID> {
     void update(@Param("bunkerDate") LocalDateTime bunkerDate, @Param("bunkerId") UUID bunkerId);
 
     BunkerOperation findByShip_ShipId(UUID shipId);
+
+    BunkerOperation findByShip_Name(String shipName);
 }

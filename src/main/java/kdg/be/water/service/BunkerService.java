@@ -22,7 +22,6 @@ public class BunkerService {
         LocalDateTime startDate = (lastDate != null && lastDate.plusHours(4).isAfter(LocalDateTime.now()))
                 ? LocalDateTime.now().plusMinutes(30) : lastDate;
 
-
         List<BunkerOperation> bunkerList = bunkerRepository.findForToday(LocalDateTime.now().minusHours(12), LocalDateTime.now().plusHours(12));
         for (int i = 0; i < bunkerList.size(); i++) {
             bunkerList.get(i).setBunkerDate(startDate.plusHours(i * 4));
@@ -32,4 +31,13 @@ public class BunkerService {
     }
 
 
+    public boolean completeBunkerOperation(String shipName) {
+        BunkerOperation operation = bunkerRepository.findByShip_Name(shipName);
+        if (operation != null) {
+            operation.setCompleted(true);
+            bunkerRepository.save(operation);
+            return true;
+        }
+        return false;
+    }
 }

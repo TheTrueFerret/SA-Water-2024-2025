@@ -38,17 +38,19 @@ public class ShipController {
         return new ResponseEntity<>("Test", HttpStatus.OK);
     }
 
-    @GetMapping("/handelingen")
-    @PreAuthorize("hasAuthority('BOAT')")
-    public ResponseEntity<?> handelingen(String shipName) {
-        HandelingenDto handelingen = shipService.getShipsHandelingen(shipName);
-        return new ResponseEntity<>("Handelingen", HttpStatus.OK);
-    }
-
     @GetMapping("/shipList")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<ShipDto>> getShipList() {
         List<ShipDto> shipList = shipService.getShips();
         return new ResponseEntity<>(shipList, HttpStatus.OK);
+    }
+
+    @GetMapping("/isLoading")
+    @PreAuthorize("hasAuthority('MGMT')")
+    public ResponseEntity<?> isLoading(@RequestParam String shipName) {
+        if (shipService.isLoading(shipName).getStatusCode() == HttpStatus.SERVICE_UNAVAILABLE) {
+            return new ResponseEntity<>("Ship not found", HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(shipService.isLoading(shipName), HttpStatus.OK);
     }
 }

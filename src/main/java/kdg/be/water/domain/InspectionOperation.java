@@ -40,4 +40,12 @@ public class InspectionOperation {
     public Ship getShip() {
         return ship;
     }
+
+    public Boolean isCompleted() {
+        return isCompleted;
+    }
+
+    public void setCompleted(Boolean completed) {
+        isCompleted = completed;
+    }
 }

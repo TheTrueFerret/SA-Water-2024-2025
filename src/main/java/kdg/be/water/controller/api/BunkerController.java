@@ -28,4 +28,13 @@ public class BunkerController {
         List<BunkerOperation> dailyOperations = bunkerService.getTodaysBunkerList();
         return new ResponseEntity<>(dailyOperations, HttpStatus.OK);
     }
+
+    @GetMapping("/bunkerCompleted")
+    @PreAuthorize("hasAuthority('MGMT')")
+    public ResponseEntity<?> getCompletedBunkerOperations(@RequestParam String shipName) {
+        if (!bunkerService.completeBunkerOperation(shipName)) {
+            return new ResponseEntity<>("Bunker operation not found for ship: " + shipName, HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>("Bunker operation completed for ship: " + shipName, HttpStatus.OK);
+    }
 }
