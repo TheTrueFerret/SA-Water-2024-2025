@@ -10,6 +10,8 @@ import kdg.be.water.repository.ShipRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Optional;
 
 @Service
 public class InspectionService {
@@ -60,5 +62,13 @@ public class InspectionService {
             return true;
         }
         return false;
+    }
+
+    public Collection<InspectionOperation> getOpenInspectionOperations() {
+        return inspectionRepository.findAllByIsCompletedFalse();
+    }
+
+    public Collection<InspectionOperation> getClosedInspectionOperations() {
+        return inspectionRepository.findAllByIsCompletedTrue();
     }
 }

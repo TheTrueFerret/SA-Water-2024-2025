@@ -1,9 +1,14 @@
+### JARNO: 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D
+
+### YANNICK: HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY
+
+
 ### Get Jwt token FOR USER admin with pass: password
 POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 client_id = customer-portal &
-client_secret = HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY &
+client_secret = 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D &
 grant_type = password &
 username = admin &
 password = password &
@@ -17,7 +22,7 @@ POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 client_id = customer-portal &
-client_secret = HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY &
+client_secret = 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D &
 grant_type = password &
 username = boat &
 password = password &
@@ -32,7 +37,7 @@ POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 client_id = customer-portal &
-client_secret = HSb0wzxrbZe04SD2FWhTiC9whwnzhpYY &
+client_secret = 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D &
 grant_type = password &
 username = mgmt &
 password = password &
@@ -81,3 +86,15 @@ Authorization: Bearer {{access_token}}
 ### GET BunkeringList NEED MGMT TOKEN
 GET http://localhost:8082/secured/api/bunker/bunkerList
 Authorization: Bearer {{access_token}}
+
+
+
+### GET OPEN InspectionOperations
+GET http://localhost:8082/secured/api/inspection/openInspections
+Authorization: Bearer {{access_token}}
+
+### GET CLOSED InspectionOperations
+GET http://localhost:8082/secured/api/inspection/closedInspections
+Authorization: Bearer {{access_token}}
+
+

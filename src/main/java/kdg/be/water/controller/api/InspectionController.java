@@ -1,6 +1,7 @@
 package kdg.be.water.controller.api;
 
 import kdg.be.water.controller.dto.HandelingenDto;
+import kdg.be.water.domain.InspectionOperation;
 import kdg.be.water.service.InspectionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Collection;
+import java.util.List;
 
 @RestController
 @RequestMapping("/secured/api/inspection")
@@ -28,6 +32,21 @@ public class InspectionController {
         HandelingenDto handelingen = inspectionService.getShipsHandelingen(shipName);
         return new ResponseEntity<HandelingenDto>(handelingen, HttpStatus.OK);
     }
+
+    @GetMapping("/openInspections")
+    @PreAuthorize("hasAuthority('MGMT')")
+    public ResponseEntity<Collection<InspectionOperation>> getOpenInspectionOperations() {
+        Collection<InspectionOperation> openOperations = inspectionService.getOpenInspectionOperations();
+        return new ResponseEntity<>(openOperations, HttpStatus.OK);
+    }
+
+    @GetMapping("/closedInspections")
+    @PreAuthorize("hasAuthority('MGMT')")
+    public ResponseEntity<Collection<InspectionOperation>> getClosedInspectionOperations() {
+        Collection<InspectionOperation> closedOperations = inspectionService.getClosedInspectionOperations();
+        return new ResponseEntity<>(closedOperations, HttpStatus.OK);
+    }
+
 
     @GetMapping("/completeInspection")
     @PreAuthorize("hasAuthority('MGMT')")
