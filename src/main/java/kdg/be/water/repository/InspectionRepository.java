@@ -1,7 +1,6 @@
 package kdg.be.water.repository;
 
 import kdg.be.water.domain.InspectionOperation;
-import kdg.be.water.domain.Ship;
 import org.hibernate.validator.constraints.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

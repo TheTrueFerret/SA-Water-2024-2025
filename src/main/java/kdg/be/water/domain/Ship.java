@@ -89,4 +89,20 @@ public class Ship {
     public void setOrderCompleted(boolean orderCompleted) {
         isOrderCompleted = orderCompleted;
     }
+
+    public void setShipId(UUID shipId) {
+        this.shipId = shipId;
+    }
+
+    public Boolean getOrderCompleted() {
+        return isOrderCompleted;
+    }
+
+    public void setOrderCompleted(Boolean orderCompleted) {
+        isOrderCompleted = orderCompleted;
+    }
+
+    public void setBunkerOperation(BunkerOperation bunkerOperation) {
+        this.bunkerOperation = bunkerOperation;
+    }
 }

@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
-import org.hibernate.annotations.Generated;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -47,5 +46,21 @@ public class InspectionOperation {
 
     public void setCompleted(Boolean completed) {
         isCompleted = completed;
+    }
+
+    public void setInspectionOperationId(UUID inspectionOperationId) {
+        this.inspectionOperationId = inspectionOperationId;
+    }
+
+    public void setInspectionDate(LocalDateTime inspectionDate) {
+        this.inspectionDate = inspectionDate;
+    }
+
+    public Boolean getCompleted() {
+        return isCompleted;
+    }
+
+    public void setShip(Ship ship) {
+        this.ship = ship;
     }
 }

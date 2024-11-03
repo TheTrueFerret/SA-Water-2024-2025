@@ -1,7 +1,5 @@
 package kdg.be.water.service;
 
-import jakarta.transaction.Transactional;
-import kdg.be.water.controller.dto.HandelingenDto;
 import kdg.be.water.controller.dto.ShipDto;
 import kdg.be.water.domain.BunkerOperation;
 import kdg.be.water.domain.InspectionOperation;
@@ -11,8 +9,6 @@ import kdg.be.water.repository.BunkerRepository;
 import kdg.be.water.repository.InspectionRepository;
 import kdg.be.water.repository.ShipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.jaxb.SpringDataJaxb;
-import org.springframework.data.repository.init.ResourceReader;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -21,22 +17,22 @@ import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
-import java.lang.reflect.Type;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Service
 public class ShipService {
 
-    private final RestTemplate restTemplate;
     private final ShipRepository shipRepository;
     private final BunkerRepository bunkerRepository;
     private final InspectionRepository inspectionRepository;
+    private final Logger LOGGER = Logger.getLogger(ShipService.class.getName());
 
     @Autowired
-    public ShipService(RestTemplate restTemplate, ShipRepository shipRepository, BunkerRepository bunkerRepository, InspectionRepository inspectionRepository) {
-        this.restTemplate = restTemplate;
+    public ShipService(ShipRepository shipRepository, BunkerRepository bunkerRepository, InspectionRepository inspectionRepository) {
         this.shipRepository = shipRepository;
         this.bunkerRepository = bunkerRepository;
         this.inspectionRepository = inspectionRepository;
@@ -54,6 +50,7 @@ public class ShipService {
         bunkerRepository.save(new BunkerOperation(ship, lastDate.plusHours(4)));
         ResponseEntity<PurchaseOrderDto> response = getFromServer("http://localhost:8081/api/purchaseorder/orderByNumber?orderNumber=" + shipInfo.getOrderNumber(), PurchaseOrderDto.class);
         if (response == null || response.getStatusCode() != HttpStatus.OK) {
+            LOGGER.log(Level.WARNING, "response is not OK or null");
             ship.setOrderId(null);
             shipRepository.save(ship);
             return "Order not found";
@@ -66,7 +63,11 @@ public class ShipService {
     }
 
     public List<ShipDto> getShips() {
-        return shipRepository.findAll().stream().map(ShipDto::fromSource).toList();
+        List<ShipDto> shipDtos = shipRepository.findAll().stream().map(ShipDto::fromSource).toList();
+        if (shipDtos.isEmpty()) {
+            LOGGER.log(Level.WARNING, "response is not OK or null");
+        }
+        return shipDtos;
     }
 
     public ResponseEntity<Boolean> isLoading(String shipName) {
@@ -74,10 +75,12 @@ public class ShipService {
         if (ship != null) {
             ResponseEntity<Boolean> response = getFromServer("http://localhost:8081/api/purchaseorder/isComplete?orderNumber=" + ship.getOrderNumber(), Boolean.class);
             if (response == null || response.getStatusCode() != HttpStatus.OK) {
+                LOGGER.log(Level.WARNING, "response is not OK");
                 return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
             } else {
                 ship.setOrderCompleted(Objects.requireNonNull(response.getBody()));
                 shipRepository.save(ship);
+                LOGGER.log(Level.INFO, "setting Order to Completed because Purchase Order at the Warehouse is Complete");
                 return response;
             }
         }

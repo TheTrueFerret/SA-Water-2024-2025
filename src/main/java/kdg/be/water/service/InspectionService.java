@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Service
 public class InspectionService {
@@ -19,6 +20,7 @@ public class InspectionService {
     private final InspectionRepository inspectionRepository;
     private final ShipRepository shipRepository;
     private final BunkerRepository bunkerRepository;
+    private final Logger LOGGER = Logger.getLogger(InspectionService.class.getName());
 
     public InspectionService(InspectionRepository inspectionRepository, ShipRepository shipRepository, BunkerRepository bunkerRepository) {
         this.inspectionRepository = inspectionRepository;
@@ -53,22 +55,35 @@ public class InspectionService {
     public boolean completeInspectionOperation(String shipName) {
         Ship ship = shipRepository.findByName(shipName);
         if (ship == null) {
+            LOGGER.log(Level.WARNING, "cannot find ship by shipName: {0}", shipName);
             return false;
         }
         InspectionOperation operation = inspectionRepository.findByShip_ShipId(ship.getShipId());
         if (operation != null) {
             operation.setCompleted(true);
             inspectionRepository.save(operation);
+            LOGGER.log(Level.INFO, "updated an inspectionOperation to Completed");
             return true;
         }
+        LOGGER.log(Level.WARNING, "cannot find operation by ship");
         return false;
     }
 
     public Collection<InspectionOperation> getOpenInspectionOperations() {
-        return inspectionRepository.findAllByIsCompletedFalse();
+        Collection<InspectionOperation> inspectionOperations = inspectionRepository.findAllByIsCompletedFalse();
+        if (inspectionOperations.isEmpty()) {
+           LOGGER.log(Level.WARNING, "cannot find any open inspection operations");
+        }
+        LOGGER.log(Level.INFO, "getting all Open InspectionOperations");
+        return inspectionOperations;
     }
 
     public Collection<InspectionOperation> getClosedInspectionOperations() {
-        return inspectionRepository.findAllByIsCompletedTrue();
+        Collection<InspectionOperation> inspectionOperations = inspectionRepository.findAllByIsCompletedTrue();
+        if (inspectionOperations.isEmpty()) {
+            LOGGER.log(Level.WARNING, "cannot find any open inspection operations");
+        }
+        LOGGER.log(Level.INFO, "getting all Closed inspectionOperations");
+        return inspectionOperations;
     }
 }
