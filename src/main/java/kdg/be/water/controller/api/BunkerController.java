@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -25,7 +26,6 @@ public class BunkerController {
         return ResponseEntity.ok(bunkerService.getTodaysBunkerList());
     }
 
-    //TODO: Hier ook ff fixen dat het juist de data teruggeeft
     @GetMapping("/bunkerCompleted")
     @PreAuthorize("hasAuthority('MGMT')")
     public ResponseEntity<String> getCompletedBunkerOperations(@RequestParam String shipName) {
