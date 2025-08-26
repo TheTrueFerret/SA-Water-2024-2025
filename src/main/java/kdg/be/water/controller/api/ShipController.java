@@ -1,8 +1,7 @@
 package kdg.be.water.controller.api;
 
+import jakarta.servlet.UnavailableException;
 import kdg.be.water.controller.dto.ShipDto;
-import kdg.be.water.domain.BunkerOperation;
-import kdg.be.water.controller.dto.HandelingenDto;
 import kdg.be.water.service.ShipService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,10 +25,7 @@ public class ShipController {
     public ResponseEntity<String> handleArrival(@RequestParam String name, @RequestParam int orderNumber) {
         ShipDto shipInfo = new ShipDto(name, orderNumber);
         String response = shipService.fetchOrderDetails(shipInfo);
-        if (response == null) {
-            return new ResponseEntity<>("Order not found", HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(response.toString(), HttpStatus.OK);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/test")
@@ -47,10 +43,8 @@ public class ShipController {
 
     @GetMapping("/isLoading")
     @PreAuthorize("hasAuthority('MGMT')")
-    public ResponseEntity<?> isLoading(@RequestParam String shipName) {
-        if (shipService.isLoading(shipName).getStatusCode() == HttpStatus.SERVICE_UNAVAILABLE) {
-            return new ResponseEntity<>("Ship not found", HttpStatus.NOT_FOUND);
-        }
+    public ResponseEntity<?> isLoading(@RequestParam String shipName) throws UnavailableException {
+        shipService.isLoading(shipName);
         return new ResponseEntity<>(shipService.isLoading(shipName), HttpStatus.OK);
     }
 }

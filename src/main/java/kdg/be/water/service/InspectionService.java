@@ -8,6 +8,7 @@ import kdg.be.water.repository.BunkerRepository;
 import kdg.be.water.repository.InspectionRepository;
 import kdg.be.water.repository.ShipRepository;
 import org.springframework.stereotype.Service;
+import org.webjars.NotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -29,61 +30,65 @@ public class InspectionService {
     }
 
     public HandelingenDto getShipsHandelingen(String shipName) {
-        Ship ship = shipRepository.findByNameAndTime(shipName, LocalDateTime.now().minusHours(6), LocalDateTime.now().plusHours(6));
-        StringBuilder sb = new StringBuilder();
+        Ship ship = shipRepository.findByNameAndTime(shipName, LocalDateTime.now().minusHours(2), LocalDateTime.now().plusHours(2));
         if (ship == null) {
-            sb.append("Ship with name ").append(shipName).append(" not found in our port.\n");
-            return new HandelingenDto(sb.toString(),shipName);
+            LOGGER.fine("Ship with name:" + shipName + " not found in our port.\n");
+            throw new NotFoundException("Ship with name:" + shipName + " not found in our port.\n");
         }
+
         BunkerOperation bunkerOperation = bunkerRepository.findByShip_ShipId(ship.getShipId());
         InspectionOperation inspectionOperation = inspectionRepository.findByShip_ShipId(ship.getShipId());
         if (bunkerOperation == null) {
-            sb.append("Bunker operation not found for ship: ").append(shipName).append("\n");
-            return new HandelingenDto(sb.toString(),ship.getName());
+            LOGGER.fine("Bunker operation not found for ship: " + shipName);
+            throw new NotFoundException("Bunker operation not found for ship: " + shipName);
         }
         if (inspectionOperation == null) {
-            sb.append("Inspection operation not found for ship: ").append(shipName).append("\n");
-            return new HandelingenDto(sb.toString(),ship.getName());
+            LOGGER.fine("Inspection operation not found for ship: " + shipName);
+            throw new NotFoundException("Inspection operation not found for ship: " + shipName);
         }
-        sb.append("Ship: ").append(ship.getName()).append("\n");
-        sb.append("Bunkering: ").append(bunkerOperation.isCompleted() ? "Completed" : "In Progress").append("\n");
-        sb.append("Inspection: ").append(inspectionOperation.isCompleted() ? "Completed" : "In Progress").append("\n");
-        sb.append("Loading: ").append(ship.isOrderCompleted() ? "Completed" : "In Progress").append("\n");
-        return new HandelingenDto(ship.getName(),bunkerOperation.isCompleted(), inspectionOperation.isCompleted(), ship.isOrderCompleted(),sb.toString());
+        LOGGER.info("Retrieved operation statuses for ship " + shipName);
+        String sb = "Ship: " + ship.getName() + "\n" +
+                "Bunkering: " + (bunkerOperation.isCompleted() ? "Completed" : "In Progress") + "\n" +
+                "Inspection: " + (inspectionOperation.isCompleted() ? "Completed" : "In Progress") + "\n" +
+                "Loading: " + (ship.isOrderCompleted() ? "Completed" : "In Progress") + "\n";
+        return new HandelingenDto(ship.getName(), bunkerOperation.isCompleted(), inspectionOperation.isCompleted(), ship.isOrderCompleted(), sb);
     }
 
     public boolean completeInspectionOperation(String shipName) {
         Ship ship = shipRepository.findByName(shipName);
         if (ship == null) {
-            LOGGER.log(Level.WARNING, "cannot find ship by shipName: {0}", shipName);
-            return false;
+            LOGGER.fine("Ship with name:" + shipName + " not found in our port.\n");
+            throw new NotFoundException("Ship with name:" + shipName + " not found in our port.\n");
         }
         InspectionOperation operation = inspectionRepository.findByShip_ShipId(ship.getShipId());
-        if (operation != null) {
-            operation.setCompleted(true);
-            inspectionRepository.save(operation);
-            LOGGER.log(Level.INFO, "updated an inspectionOperation to Completed");
-            return true;
+        if (operation == null) {
+            LOGGER.fine("Inspection operation not found for ship: " + shipName);
+            throw new NotFoundException("No operation found for ship: " + shipName);
         }
-        LOGGER.log(Level.WARNING, "cannot find operation by ship");
-        return false;
+
+        operation.setCompleted(true);
+        inspectionRepository.save(operation);
+        LOGGER.info("Updated an inspectionOperation to Completed.");
+        return true;
     }
 
     public Collection<InspectionOperation> getOpenInspectionOperations() {
         Collection<InspectionOperation> inspectionOperations = inspectionRepository.findAllByIsCompletedFalse();
         if (inspectionOperations.isEmpty()) {
-           LOGGER.log(Level.WARNING, "cannot find any open inspection operations");
+            LOGGER.fine("Cannot find any open inspection operations.");
+            throw new NotFoundException("Cannot find any open inspection operations.");
         }
-        LOGGER.log(Level.INFO, "getting all Open InspectionOperations");
+        LOGGER.log(Level.INFO, "Getting all Open InspectionOperations.");
         return inspectionOperations;
     }
 
     public Collection<InspectionOperation> getClosedInspectionOperations() {
         Collection<InspectionOperation> inspectionOperations = inspectionRepository.findAllByIsCompletedTrue();
         if (inspectionOperations.isEmpty()) {
-            LOGGER.log(Level.WARNING, "cannot find any open inspection operations");
+            LOGGER.fine("Cannot find any open inspection operations");
+            throw new NotFoundException("Cannot find any open inspection operations.");
         }
-        LOGGER.log(Level.INFO, "getting all Closed inspectionOperations");
+        LOGGER.log(Level.INFO, "Getting all Closed inspectionOperations.");
         return inspectionOperations;
     }
 }

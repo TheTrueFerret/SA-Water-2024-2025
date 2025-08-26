@@ -1,5 +1,6 @@
 package kdg.be.water.service;
 
+import jakarta.servlet.UnavailableException;
 import kdg.be.water.controller.dto.ShipDto;
 import kdg.be.water.domain.BunkerOperation;
 import kdg.be.water.domain.InspectionOperation;
@@ -16,6 +17,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
+import org.webjars.NotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -48,15 +50,15 @@ public class ShipService {
         inspectionRepository.save(new InspectionOperation(ship));
         LocalDateTime lastDate = bunkerRepository.getLastBunkerDate() != null ? bunkerRepository.getLastBunkerDate() : LocalDateTime.now();
         bunkerRepository.save(new BunkerOperation(ship, lastDate.plusHours(4)));
-        ResponseEntity<PurchaseOrderDto> response = getFromServer("http://localhost:8081/api/purchaseorder/orderByNumber?orderNumber=" + shipInfo.getOrderNumber(), PurchaseOrderDto.class);
+        ResponseEntity<PurchaseOrderDto> response = getFromServer("http://localhost:8081/api/purchaseorders/" + shipInfo.getOrderNumber(), PurchaseOrderDto.class);
         if (response == null || response.getStatusCode() != HttpStatus.OK) {
             LOGGER.log(Level.WARNING, "response is not OK or null");
             ship.setOrderId(null);
             shipRepository.save(ship);
-            return "Order not found";
+            throw new NotFoundException("Order not found for boat:" + ship.getName());
         } else {
-            ship.setOrderId(Objects.requireNonNull(response.getBody()).getPurchaseOrderId());
-            ship.setOrderNumber(Integer.parseInt(Objects.requireNonNull(response.getBody()).getPurchaseOrderNumber()));
+            ship.setOrderId(Objects.requireNonNull(response.getBody()).getreferenceUUID());
+            ship.setOrderNumber(Integer.parseInt(Objects.requireNonNull(response.getBody()).getpoNumber()));
             shipRepository.save(ship);
             return "Order details fetched for ship: " + shipInfo.getName();
         }
@@ -65,26 +67,28 @@ public class ShipService {
     public List<ShipDto> getShips() {
         List<ShipDto> shipDtos = shipRepository.findAll().stream().map(ShipDto::fromSource).toList();
         if (shipDtos.isEmpty()) {
-            LOGGER.log(Level.WARNING, "response is not OK or null");
+            LOGGER.info("No ships where found");
+            throw new NotFoundException("No ships where found");
         }
         return shipDtos;
     }
 
-    public ResponseEntity<Boolean> isLoading(String shipName) {
+    //TODO: Fix zodat het meer informatie meegeft over het laden van het schip, en remove ResponseEntity
+    public ResponseEntity<Boolean> isLoading(String shipName) throws UnavailableException {
         Ship ship = shipRepository.findByName(shipName);
         if (ship != null) {
-            ResponseEntity<Boolean> response = getFromServer("http://localhost:8081/api/purchaseorder/isComplete?orderNumber=" + ship.getOrderNumber(), Boolean.class);
+            ResponseEntity<Boolean> response = getFromServer("http://localhost:8081/api/purchaseorders/isComplete/" + ship.getOrderNumber(), Boolean.class);
             if (response == null || response.getStatusCode() != HttpStatus.OK) {
-                LOGGER.log(Level.WARNING, "response is not OK");
-                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                LOGGER.info("Service is currently unavailable");
+                throw new UnavailableException("Service is currently unavailable");
             } else {
                 ship.setOrderCompleted(Objects.requireNonNull(response.getBody()));
                 shipRepository.save(ship);
-                LOGGER.log(Level.INFO, "setting Order to Completed because Purchase Order at the Warehouse is Complete");
+                LOGGER.info("Setting Order to Completed because Purchase Order at the Warehouse is Complete");
                 return response;
             }
         }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        throw new NotFoundException("Ship with name: " + shipName + " not found");
     }
 
     public static <E> ResponseEntity<E> getFromServer(String url, Class<E> responseType) {
@@ -117,7 +121,4 @@ public class ShipService {
         }
         return null;
     }
-
-
 }
-
