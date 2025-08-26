@@ -13,26 +13,23 @@ import java.util.List;
 @RequestMapping("/secured/api/bunker")
 public class BunkerController {
 
-    private final ShipService shipService;
     private final BunkerService bunkerService;
 
-    public BunkerController(ShipService shipService, BunkerService bunkerService) {
-        this.shipService = shipService;
+    public BunkerController(BunkerService bunkerService) {
         this.bunkerService = bunkerService;
     }
 
     @GetMapping("/bunkerList")
     @PreAuthorize("hasAuthority('MGMT')")
     public ResponseEntity<List<BunkerOperation>> getDailyBunkerOperations() {
-        List<BunkerOperation> dailyOperations = bunkerService.getTodaysBunkerList();
-        return new ResponseEntity<>(dailyOperations, HttpStatus.OK);
+        return ResponseEntity.ok(bunkerService.getTodaysBunkerList());
     }
 
     //TODO: Hier ook ff fixen dat het juist de data teruggeeft
     @GetMapping("/bunkerCompleted")
     @PreAuthorize("hasAuthority('MGMT')")
-    public ResponseEntity<?> getCompletedBunkerOperations(@RequestParam String shipName) {
+    public ResponseEntity<String> getCompletedBunkerOperations(@RequestParam String shipName) {
         bunkerService.completeBunkerOperation(shipName);
-        return new ResponseEntity<>("Bunker operation completed for ship: " + shipName, HttpStatus.OK);
+        return ResponseEntity.ok("Bunker operation completed for ship: " + shipName);
     }
 }

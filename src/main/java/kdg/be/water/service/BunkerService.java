@@ -34,7 +34,7 @@ public class BunkerService {
         bunkerList.forEach(bunkerOperation -> bunkerRepository.update(bunkerOperation.getBunkerDate(), bunkerOperation.getBunkerOperationId()));
         LOGGER.info("returned todays list of bunkers");
         if (bunkerList.isEmpty()) {
-            LOGGER.fine("No bunker operations found for today:" + LocalDate.now().format(DateTimeFormatter.ISO_DATE) );
+            LOGGER.fine("No bunker operations found for today:" + LocalDate.now().format(DateTimeFormatter.ISO_DATE));
             throw new NotFoundException("No bunker operations found for today:" + LocalDate.now().format(DateTimeFormatter.ISO_DATE));
         }
         return bunkerList.stream().limit(5).toList();
@@ -42,14 +42,10 @@ public class BunkerService {
 
     @Transactional
     public void completeBunkerOperation(String shipName) {
-        BunkerOperation operation = bunkerRepository.findByShip_Name(shipName);
-        if (operation != null) {
-            operation.setCompleted(true);
-            bunkerRepository.save(operation);
-            LOGGER.info( "updated a bunkerOperation to complete");
-        } else {
-            LOGGER.fine( "Cannot find ship with name " + shipName);
-            throw new NotFoundException("Bunker operation not found for ship: " + shipName);
-        }
+        BunkerOperation operation = bunkerRepository.findByShip_Name(shipName)
+                .orElseThrow(() -> new NotFoundException("Bunker operation with name " + shipName + " not found"));
+        operation.setCompleted(true);
+        bunkerRepository.save(operation);
+        LOGGER.info("updated a bunkerOperation to complete");
     }
 }

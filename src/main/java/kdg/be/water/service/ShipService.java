@@ -42,7 +42,7 @@ public class ShipService {
 
     public String fetchOrderDetails(ShipDto shipInfo) {
         Ship ship = shipInfo.toSource();
-        if (shipRepository.findByName(shipInfo.getName()) != null) {
+        if (shipRepository.findByName(shipInfo.getName()).isPresent()) {
             shipRepository.save(ship);
             return "Ship updated: " + shipInfo.getName();
         }
@@ -73,22 +73,19 @@ public class ShipService {
         return shipDtos;
     }
 
-    //TODO: Fix zodat het meer informatie meegeft over het laden van het schip, en remove ResponseEntity
-    public ResponseEntity<Boolean> isLoading(String shipName) throws UnavailableException {
-        Ship ship = shipRepository.findByName(shipName);
-        if (ship != null) {
-            ResponseEntity<Boolean> response = getFromServer("http://localhost:8081/api/purchaseorders/isComplete/" + ship.getOrderNumber(), Boolean.class);
-            if (response == null || response.getStatusCode() != HttpStatus.OK) {
-                LOGGER.info("Service is currently unavailable");
-                throw new UnavailableException("Service is currently unavailable");
-            } else {
-                ship.setOrderCompleted(Objects.requireNonNull(response.getBody()));
-                shipRepository.save(ship);
-                LOGGER.info("Setting Order to Completed because Purchase Order at the Warehouse is Complete");
-                return response;
-            }
+    public Boolean isLoading(String shipName) throws UnavailableException {
+        Ship ship = shipRepository.findByName(shipName)
+                .orElseThrow(() -> new NotFoundException("Ship not found for name:" + shipName));
+        ResponseEntity<Boolean> response = getFromServer("http://localhost:8081/api/purchaseorders/isComplete/" + ship.getOrderNumber(), Boolean.class);
+        if (response == null || response.getStatusCode() != HttpStatus.OK) {
+            LOGGER.info("Service is currently unavailable");
+            throw new UnavailableException("Service is currently unavailable");
+        } else {
+            ship.setOrderCompleted(Objects.requireNonNull(response.getBody()));
+            shipRepository.save(ship);
+            LOGGER.info("Setting Order to Completed because Purchase Order at the Warehouse is Complete");
+            return response.getBody();
         }
-        throw new NotFoundException("Ship with name: " + shipName + " not found");
     }
 
     public static <E> ResponseEntity<E> getFromServer(String url, Class<E> responseType) {

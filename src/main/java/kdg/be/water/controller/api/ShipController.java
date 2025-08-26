@@ -23,28 +23,18 @@ public class ShipController {
     @PostMapping("/arrival")
     @PreAuthorize("hasAuthority('BOAT')")
     public ResponseEntity<String> handleArrival(@RequestParam String name, @RequestParam int orderNumber) {
-        ShipDto shipInfo = new ShipDto(name, orderNumber);
-        String response = shipService.fetchOrderDetails(shipInfo);
-        return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
-    @GetMapping("/test")
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<?> test() {
-        return new ResponseEntity<>("Test", HttpStatus.OK);
+        return ResponseEntity.ok(shipService.fetchOrderDetails(new ShipDto(name, orderNumber)));
     }
 
     @GetMapping("/shipList")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<ShipDto>> getShipList() {
-        List<ShipDto> shipList = shipService.getShips();
-        return new ResponseEntity<>(shipList, HttpStatus.OK);
+        return ResponseEntity.ok(shipService.getShips());
     }
 
     @GetMapping("/isLoading")
     @PreAuthorize("hasAuthority('MGMT')")
-    public ResponseEntity<?> isLoading(@RequestParam String shipName) throws UnavailableException {
-        shipService.isLoading(shipName);
-        return new ResponseEntity<>(shipService.isLoading(shipName), HttpStatus.OK);
+    public ResponseEntity<Boolean> isLoading(@RequestParam String shipName) throws UnavailableException {
+        return ResponseEntity.ok(shipService.isLoading(shipName));
     }
 }

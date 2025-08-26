@@ -8,7 +8,7 @@ POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 client_id = customer-portal &
-client_secret = byaGq7JFK7DsXhzIoUX4ClD19eCDFa1v &
+client_secret = 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D &
 grant_type = password &
 username = admin &
 password = password &
@@ -22,7 +22,7 @@ POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 client_id = customer-portal &
-client_secret = byaGq7JFK7DsXhzIoUX4ClD19eCDFa1v &
+client_secret = 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D &
 grant_type = password &
 username = boat &
 password = password &
@@ -37,7 +37,7 @@ POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 client_id = customer-portal &
-client_secret = byaGq7JFK7DsXhzIoUX4ClD19eCDFa1v &
+client_secret = 1e4TtNIJugo9CC5lRjcsTIz1bgbgFf0D &
 grant_type = password &
 username = mgmt &
 password = password &

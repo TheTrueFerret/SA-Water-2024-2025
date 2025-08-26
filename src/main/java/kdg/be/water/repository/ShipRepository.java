@@ -7,12 +7,17 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Repository
 public interface ShipRepository extends JpaRepository<Ship, UUID> {
 
-    Ship findByName(String shipName);
+    Optional<Ship> findByName(String shipName);
 
-    @Query("SELECT s FROM Ship s WHERE s.name = :shipName AND s.arrivalTime BETWEEN :minTime AND :maxTime")
-    Ship findByNameAndTime(String shipName, LocalDateTime minTime, LocalDateTime maxTime);
+    @Query("""
+            SELECT s FROM Ship s
+            WHERE s.name = :shipName
+            AND s.arrivalTime BETWEEN :minTime AND :maxTime
+            """)
+    Optional<Ship> findByNameAndTime(String shipName, LocalDateTime minTime, LocalDateTime maxTime);
 }
