@@ -10,9 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.Collection;
-import java.util.List;
 
 @RestController
 @RequestMapping("/secured/api/inspection")
@@ -29,31 +27,25 @@ public class InspectionController {
     @GetMapping("/handelingen")
     @PreAuthorize("hasAuthority('BOAT')")
     public ResponseEntity<HandelingenDto> handelingen(@RequestParam String shipName) {
-        HandelingenDto handelingen = inspectionService.getShipsHandelingen(shipName);
-        return new ResponseEntity<HandelingenDto>(handelingen, HttpStatus.OK);
+        return ResponseEntity.ok(inspectionService.getShipsHandelingen(shipName));
     }
 
     @GetMapping("/openInspections")
     @PreAuthorize("hasAuthority('MGMT')")
     public ResponseEntity<Collection<InspectionOperation>> getOpenInspectionOperations() {
-        Collection<InspectionOperation> openOperations = inspectionService.getOpenInspectionOperations();
-        return new ResponseEntity<>(openOperations, HttpStatus.OK);
+        return ResponseEntity.ok(inspectionService.getOpenInspectionOperations());
     }
 
     @GetMapping("/closedInspections")
     @PreAuthorize("hasAuthority('MGMT')")
     public ResponseEntity<Collection<InspectionOperation>> getClosedInspectionOperations() {
-        Collection<InspectionOperation> closedOperations = inspectionService.getClosedInspectionOperations();
-        return new ResponseEntity<>(closedOperations, HttpStatus.OK);
+        return ResponseEntity.ok(inspectionService.getClosedInspectionOperations());
     }
-
 
     @GetMapping("/completeInspection")
     @PreAuthorize("hasAuthority('MGMT')")
-    public ResponseEntity<?> completeInspection(@RequestParam String shipName) {
-        if (!inspectionService.completeInspectionOperation(shipName)) {
-            return new ResponseEntity<>("Inspection operation not found for ship: " + shipName, HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>("Inspection operation completed for ship: " + shipName, HttpStatus.OK);
+    public ResponseEntity<String> completeInspection(@RequestParam String shipName) {
+        inspectionService.completeInspectionOperation(shipName);
+        return ResponseEntity.ok("Inspection operation completed for ship: " + shipName);
     }
 }

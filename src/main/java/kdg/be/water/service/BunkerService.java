@@ -4,10 +4,12 @@ import jakarta.transaction.Transactional;
 import kdg.be.water.domain.BunkerOperation;
 import kdg.be.water.repository.BunkerRepository;
 import org.springframework.stereotype.Service;
+import org.webjars.NotFoundException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Service
@@ -30,21 +32,20 @@ public class BunkerService {
             bunkerList.get(i).setBunkerDate(startDate.plusHours(i * 4));
         }
         bunkerList.forEach(bunkerOperation -> bunkerRepository.update(bunkerOperation.getBunkerDate(), bunkerOperation.getBunkerOperationId()));
-        LOGGER.log(Level.INFO, "returned todays list of bunkers");
+        LOGGER.info("returned todays list of bunkers");
+        if (bunkerList.isEmpty()) {
+            LOGGER.fine("No bunker operations found for today:" + LocalDate.now().format(DateTimeFormatter.ISO_DATE));
+            throw new NotFoundException("No bunker operations found for today:" + LocalDate.now().format(DateTimeFormatter.ISO_DATE));
+        }
         return bunkerList.stream().limit(5).toList();
     }
 
     @Transactional
-    public boolean completeBunkerOperation(String shipName) {
-        BunkerOperation operation = bunkerRepository.findByShip_Name(shipName);
-        if (operation != null) {
-            operation.setCompleted(true);
-            bunkerRepository.save(operation);
-            LOGGER.log(Level.INFO, "updated a bunkerOperation to complete");
-            return true;
-        } else {
-            LOGGER.log(Level.WARNING, "Cannot find ship with name " + shipName);
-        }
-        return false;
+    public void completeBunkerOperation(String shipName) {
+        BunkerOperation operation = bunkerRepository.findByShip_Name(shipName)
+                .orElseThrow(() -> new NotFoundException("Bunker operation with name " + shipName + " not found"));
+        operation.setCompleted(true);
+        bunkerRepository.save(operation);
+        LOGGER.info("updated a bunkerOperation to complete");
     }
 }
