@@ -1,0 +1,31 @@
+### Get Jwt token FOR USER boat with pass: password
+POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id = customer-portal &
+client_secret = byaGq7JFK7DsXhzIoUX4ClD19eCDFa1v &
+grant_type = password &
+username = boat &
+password = password &
+scope = openid
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+### Arrival of the first ship NEED BOAT TOKEN
+POST http://localhost:8082/secured/api/ship/arrival?name=Enterprise&orderNumber=2
+Authorization: Bearer {{access_token}}
+
+### Get handelingen of the first ship NEED BOAT TOKEN
+GET http://localhost:8082/secured/api/inspection/handelingen?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
+
+### Arrival of the second ship NEED BOAT TOKEN
+POST http://localhost:8082/secured/api/ship/arrival?name=Voyager&orderNumber=1
+Authorization: Bearer {{access_token}}
+
+### Arrival of the third ship NEED BOAT TOKEN
+POST http://localhost:8082/secured/api/ship/arrival?name=Discovery&orderNumber=3
+Authorization: Bearer {{access_token}}

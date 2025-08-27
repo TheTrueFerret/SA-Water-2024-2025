@@ -1,0 +1,43 @@
+### Get Jwt token FOR USER mgmt with pass: password
+POST http://localhost:8180/realms/SA_Warehouse/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id = customer-portal &
+client_secret = byaGq7JFK7DsXhzIoUX4ClD19eCDFa1v &
+grant_type = password &
+username = mgmt &
+password = password &
+scope = openid
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+###Handeling: bunkering Done of boat: Enterprise NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/bunker/bunkerCompleted?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
+###Handeling: inspection Done of boat: Enterprise NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/inspection/completeInspection?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+
+###Handeling: loading Done of boat: Enterprise NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/ship/isLoading?shipName=Enterprise
+Authorization: Bearer {{access_token}}
+### Get Daily list to bunker NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/ship/bunkerList
+Authorization: Bearer {{access_token}}
+
+
+### GET BunkeringList NEED MGMT TOKEN
+GET http://localhost:8082/secured/api/bunker/bunkerList
+Authorization: Bearer {{access_token}}
+
+### GET OPEN InspectionOperations
+GET http://localhost:8082/secured/api/inspection/openInspections
+Authorization: Bearer {{access_token}}
+
+### GET CLOSED InspectionOperations
+GET http://localhost:8082/secured/api/inspection/closedInspections
+Authorization: Bearer {{access_token}}
